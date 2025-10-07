@@ -18,7 +18,29 @@ const ProductPage = () => {
   }, [id]);
 
   function handleAddToCart(product) {
-    // add to cart logic here if any
+    try {
+      const raw = localStorage.getItem('cart');
+      const cart = raw ? JSON.parse(raw) : [];
+
+      const existing = cart.find((it) => it.id === product.id);
+      if (existing) {
+        existing.quantity = (existing.quantity || 1) + 1;
+      } else {
+        // store only the fields Checkout expects (id, title, price, image, quantity)
+        cart.push({
+          id: product.id,
+          title: product.title,
+          price: product.price,
+          image: product.image,
+          quantity: 1,
+        });
+      }
+
+      localStorage.setItem('cart', JSON.stringify(cart));
+    } catch (err) {
+      console.error('Failed to add item to cart', err);
+    }
+
     navigate('/checkout');
   }
 
